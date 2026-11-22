@@ -10,8 +10,8 @@ import java.util.List;
 @Repository
 public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
 
-    List<Favorite> findByUser_userID(Long id);
-    int countByUser_userID(Long id);
+    List<Favorite> findByUser_UserID(Long id);
+    int countByUser_UserID(Long id);
 
     Optional<Favorite> findByUser_UserIDAndPlanetName(Long userId, String planetName);
 }

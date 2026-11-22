@@ -16,6 +16,7 @@ import java.util.Optional;
 
 
 @RestController
+@CrossOrigin
 public class UserProfileController {
 
     @Autowired

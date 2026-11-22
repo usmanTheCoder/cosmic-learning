@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Optional;
 
 @RestController
+@CrossOrigin
 public class UserController {
 
        @Autowired
@@ -23,42 +24,44 @@ public class UserController {
 
        @PostMapping("/UserAuthentication")
        public ResponseEntity<?> checkEmailAndPassword(@RequestBody Users user){
-
-           Boolean result = service.authenticateUser(user.getEmail(), user.getPassword());
-           Optional<Users> UID = service.singleId(user.getEmail());
-           Long UniqueId = UID.get().getUserID();
-           System.out.println(UniqueId);
-
-           if(result){
-
-               return new ResponseEntity<>(UniqueId, HttpStatus.OK);
-           } else {
-
-               return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+           if (user.getEmail() == null || user.getPassword() == null) {
+               return new ResponseEntity<>("Email and password required", HttpStatus.BAD_REQUEST);
            }
 
+           Boolean result = service.authenticateUser(user.getEmail(), user.getPassword());
+
+           if (result) {
+               Optional<Users> UID = service.singleId(user.getEmail());
+               if (!UID.isPresent()) {
+                   return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
+               }
+               return new ResponseEntity<>(UID.get().getUserID(), HttpStatus.OK);
+           } else {
+               return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+           }
        }
 
        @PostMapping("/addUser")
        public ResponseEntity<?> addNewUser(@RequestBody Users user){
-
            try {
                Users savedUser = service.addUser(user);
+               if (savedUser == null) {
+                   return new ResponseEntity<>("Failed to create user", HttpStatus.INTERNAL_SERVER_ERROR);
+               }
                UserProfile profile = new UserProfile();
                profile.setEmail(user.getEmail());
                profile.setUser(savedUser);
                profile.setName(user.getUserName());
+               profile_add_service.addUserProfileData(profile);
 
                Optional<Users> UID = service.singleId(user.getEmail());
-               Long UniqueId = UID.get().getUserID();
-               System.out.println(UniqueId);
-               profile_add_service.addUserProfileData(profile);
-               return new ResponseEntity<>(UniqueId, HttpStatus.CREATED);
-
+               if (!UID.isPresent()) {
+                   return new ResponseEntity<>("User created but ID not found", HttpStatus.INTERNAL_SERVER_ERROR);
+               }
+               return new ResponseEntity<>(UID.get().getUserID(), HttpStatus.CREATED);
            } catch (Exception e) {
-               return new ResponseEntity<>(e.getMessage(),HttpStatus.INTERNAL_SERVER_ERROR);
+               return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
            }
-
        }
 
 

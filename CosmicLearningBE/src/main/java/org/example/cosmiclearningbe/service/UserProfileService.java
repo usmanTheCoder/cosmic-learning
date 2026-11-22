@@ -49,8 +49,10 @@ public class UserProfileService {
 
         existing.setName(update.getName());
         existing.setEmail(update.getEmail());
-        existing.getUser().setUserName(update.getName());
-        existing.getUser().setEmail(update.getEmail());
+        if (existing.getUser() != null) {
+            existing.getUser().setUserName(update.getName());
+            existing.getUser().setEmail(update.getEmail());
+        }
         return profileRepo.save(existing);
 
     }

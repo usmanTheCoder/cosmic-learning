@@ -60,10 +60,14 @@ public class BookmarkController {
     public ResponseEntity<?> deleteBookmark(
             @PathVariable Long articleId,
             @PathVariable Long id){
-
-        service.deleteBookmark(id, articleId);
-
-        return ResponseEntity.ok("Bookmark deleted");
+        try {
+            service.deleteBookmark(id, articleId);
+            return ResponseEntity.ok("Bookmark deleted");
+        } catch (RuntimeException e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+        } catch (Exception e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 
 

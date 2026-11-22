@@ -93,9 +93,8 @@ public class BookmarkService {
                     .orElseThrow(() ->
                             new RuntimeException("Profile not found"));
 
-            profile.setFavourites(count);
-
-
+            profile.setBookmarks(count);
+            profileRepository.save(profile);
 
         }
 

@@ -1,0 +1,16 @@
+# Backend build output
+CosmicLearningBE/target/
+
+# IDE
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Local environment — contains real credentials, never commit
+.env

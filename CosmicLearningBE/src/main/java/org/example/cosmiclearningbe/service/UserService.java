@@ -16,19 +16,16 @@ public class UserService {
    UserRepos repos;
 
    public Boolean authenticateUser(String email, String password){
-
-       Optional<Users> Email = repos.findByEmail(email);
-       Optional<Users> Password = repos.findByPassword(password);
-       System.out.println("this is the result in the authenticator");
-       return Email.isPresent() && Email.get().getEmail().equals(email)
-               && Password.isPresent() && Password.get().getPassword().equals(password);
+       Optional<Users> user = repos.findByEmail(email);
+       return user.isPresent() && password != null && password.equals(user.get().getPassword());
    }
 
    public Users addUser(Users user){
 
      try{
          UUID uuid = UUID.randomUUID();
-         Long uniqueNumber = Math.abs(uuid.getMostSignificantBits());
+         // Keep ID within JavaScript safe integer range (< 2^53) for web compatibility
+         Long uniqueNumber = Math.abs(uuid.getMostSignificantBits()) % 999_999_999L;
 
          user.setUserID(uniqueNumber);
 

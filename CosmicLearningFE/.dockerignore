@@ -1,0 +1,14 @@
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+android/
+ios/
+linux/
+macos/
+windows/
+# Duplicate GLBs in assets/models/ are not declared in pubspec and not served — skip them to save ~400 MB
+assets/models/
+*.log
+*.iml
+.idea/

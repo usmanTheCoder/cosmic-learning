@@ -48,7 +48,7 @@ public class FavoriteService {
 
         Favorite savedFavorite = repository.save(favorite);
 
-        int favoriteCount = repository.countByUser_userID(id);
+        int favoriteCount = repository.countByUser_UserID(id);
 
         UserProfile profile = profileRepository
                 .findByForeignUserId_UserID(id)
@@ -68,7 +68,7 @@ public class FavoriteService {
                 new RuntimeException("User not found")
         );
 
-        return repository.findByUser_userID(id);
+        return repository.findByUser_UserID(id);
     }
 
 
@@ -81,7 +81,7 @@ public class FavoriteService {
 
         repository.delete(favorite);
 
-        int count = repository.countByUser_userID(userId);
+        int count = repository.countByUser_UserID(userId);
 
         UserProfile profile = profileRepository
                 .findByForeignUserId_UserID(userId)
