@@ -12,5 +12,4 @@ Thumbs.db
 # Logs
 *.log
 
-# Local environment — contains real credentials, never commit
-.env
+# .env is committed intentionally with default dev credentials
