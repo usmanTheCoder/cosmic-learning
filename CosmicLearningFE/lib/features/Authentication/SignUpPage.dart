@@ -1,9 +1,8 @@
-import 'dart:convert';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cosmic_learning/features/data/models/profileModel/UserIdentification.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../Presentation/Screens/DashBoard/MainWindow.dart';
-
-import 'package:http/http.dart' as http;
 
 class CosmicLearning extends StatelessWidget {
   @override
@@ -28,28 +27,38 @@ class SignUpState extends State<SignUpPage> {
   bool hidePassword = true;
   bool hideConfirmPassword = true;
   bool isLoading = false;
-  int? userId;
+
+  String? _errorMessage;
 
   Future<void> createUserWithEmailAndPassword() async {
-    setState(() => isLoading = true);
-    final response = await http.post(
-        Uri.parse("http://localhost:8080/addUser"),
-        headers: <String, String>{
-          'Content-Type' : 'application/json; charset=UTF-8',
-        },
-        body: jsonEncode(<String, dynamic>{
-          "userName" : fullnameController.text,
-          "email" : emailController.text,
-          "password" : passwordController.text
-        })
-    );
-    if (response.statusCode == 201 || response.statusCode == 200) {
-      final parsed = int.tryParse(response.body.trim());
-      if (parsed != null) {
-        successfulAdd = true;
-        userId = parsed;
-        Identification.uId = parsed;
-      }
+    setState(() { isLoading = true; _errorMessage = null; });
+    try {
+      final credential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: emailController.text.trim(),
+        password: passwordController.text,
+      );
+      final uid = credential.user!.uid;
+      await FirebaseFirestore.instance.collection('users').doc(uid).set({
+        'name': fullnameController.text.trim(),
+        'email': emailController.text.trim(),
+        'imageUrl': '',
+        'pushNotifications': true,
+        'doNotDisturb': false,
+      });
+      Identification.uId = uid;
+      successfulAdd = true;
+    } on FirebaseAuthException catch (e) {
+      successfulAdd = false;
+      _errorMessage = switch (e.code) {
+        'operation-not-allowed' => 'Email/Password sign-in is not enabled. Enable it in the Firebase console.',
+        'email-already-in-use'  => 'An account with this email already exists.',
+        'invalid-email'         => 'Please enter a valid email address.',
+        'weak-password'         => 'Password must be at least 6 characters.',
+        _                       => e.message ?? 'Sign-up failed (${e.code})',
+      };
+    } catch (e) {
+      successfulAdd = false;
+      _errorMessage = e.toString();
     }
     setState(() => isLoading = false);
   }
@@ -215,9 +224,10 @@ class SignUpState extends State<SignUpPage> {
                     );
                   } else {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text("Error creating account"),
-                        backgroundColor: Color(0xFF4A148C),
+                      SnackBar(
+                        content: Text(_errorMessage ?? "Error creating account"),
+                        backgroundColor: Colors.red.shade700,
+                        duration: const Duration(seconds: 5),
                       ),
                     );
                   }

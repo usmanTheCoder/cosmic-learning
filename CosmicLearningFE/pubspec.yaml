@@ -50,8 +50,7 @@ dependencies:
   font_awesome_flutter: ^11.0.0
 
   # Media
-  image_picker: ^1.1.2
-  youtube_player_flutter: ^9.1.1
+  youtube_player_iframe: ^6.0.4
 
   # 3D / AR
   playx_3d_scene: ^0.1.0
@@ -63,7 +62,6 @@ dependencies:
   firebase_core: ^3.13.0
   firebase_auth: ^5.5.2
   cloud_firestore: ^5.6.6
-
   # Utils
   path: ^1.9.1
 

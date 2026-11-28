@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:youtube_player_flutter/youtube_player_flutter.dart';
+import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 import 'youtube_api_service.dart';
 
 class VideoStripApi extends StatelessWidget {
@@ -106,48 +106,40 @@ class VideoPlayerScreen extends StatefulWidget {
 }
 
 class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
-  late YoutubePlayerController _controller;
+  late final YoutubePlayerController _controller;
 
   @override
   void initState() {
     super.initState();
-    _controller = YoutubePlayerController(
-      initialVideoId: widget.videoId,
-      flags: const YoutubePlayerFlags(
-        autoPlay: true,
-        mute: false,
-      ),
+    _controller = YoutubePlayerController.fromVideoId(
+      videoId: widget.videoId,
+      autoPlay: true,
+      params: const YoutubePlayerParams(showFullscreenButton: true),
     );
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _controller.close();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      extendBodyBehindAppBar: true,
       backgroundColor: Colors.black,
       appBar: AppBar(
-
         backgroundColor: Colors.black,
         leading: IconButton(
-          onPressed: (){
-          Navigator.pop(context);
-        },
-        icon: Icon(Icons.arrow_back,color: Colors.white,)
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
         ),
-        title:  Text("YouTube Player",
-        style: TextStyle(color: Colors.white),
-        ),
+        title: const Text("YouTube Player", style: TextStyle(color: Colors.white)),
       ),
       body: Center(
-        child: YoutubePlayer(
+        child: YoutubePlayerScaffold(
           controller: _controller,
-          showVideoProgressIndicator: true,
+          builder: (context, player) => player,
         ),
       ),
     );

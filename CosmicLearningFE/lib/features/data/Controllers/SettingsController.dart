@@ -28,7 +28,7 @@ class SettingsState {
 
 class SettingsController extends StateNotifier<SettingsState> {
   final SettingsService service;
-  final int userId;
+  final String userId;
 
   SettingsController({required this.service, required this.userId})
       : super(SettingsState(pushNotifications: true, doNotDisturb: false)) {

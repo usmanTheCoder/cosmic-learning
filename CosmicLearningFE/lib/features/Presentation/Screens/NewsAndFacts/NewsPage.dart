@@ -1,9 +1,8 @@
 import 'dart:async';
-import 'dart:convert';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:http/http.dart' as http;
 
 import '../../../data/models/profileModel/UserIdentification.dart';
 import '../../Providers/newsProvider/newProvider.dart';
@@ -201,38 +200,40 @@ class _NewsState extends ConsumerState<News> {
                             child: IconButton(
                               icon: Icon(Icons.bookmark_border, color: Colors.white),
                               onPressed: () async {
-                               final response = await http.post(
-                                  Uri.parse("http://localhost:8080/bookmarks/add/${Identification.uId}"),
-                                  headers: {"Content-Type": "application/json"},
-                                  body: jsonEncode({
-                                    "articleId": article.id,
-                                    "title": article.title,
-                                    "imageUrl": article.imageUrl,
-                                    "url": article.url,
-                                  }),
-                                );
-
-                               if(response.statusCode==200){
-
-                                   ScaffoldMessenger.of(context).showSnackBar(
-                                     SnackBar(content: Text("Added to bookmarks")),
-                                   );
-
-                               }else if(response.statusCode == 409){
-
-                                 ScaffoldMessenger.of(context).showSnackBar(
-                                     SnackBar(content: Text("already bookmarked ⚠️⚠️"))
-                                 );
-
-                               }
-                              else {
-
-                                 ScaffoldMessenger.of(context).showSnackBar(
-                                   SnackBar(content: Text("Error book marking ${response.statusCode}")),
-                                 );
-
-                               }
-
+                                final uid = Identification.uId;
+                                if (uid == null) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text("Not logged in")),
+                                  );
+                                  return;
+                                }
+                                try {
+                                  final docRef = FirebaseFirestore.instance
+                                      .collection('users').doc(uid)
+                                      .collection('bookmarks').doc(article.id.toString());
+                                  final existing = await docRef.get();
+                                  if (existing.exists) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text("Already bookmarked")),
+                                    );
+                                  } else {
+                                    await docRef.set({
+                                      'articleId': article.id,
+                                      'title': article.title,
+                                      'imageUrl': article.imageUrl,
+                                      'url': article.url,
+                                      'publishedAt': article.publishedAt.toIso8601String(),
+                                      'newsSite': article.newsSite,
+                                    });
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text("Added to bookmarks")),
+                                    );
+                                  }
+                                } catch (_) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text("Error bookmarking")),
+                                  );
+                                }
                               },
                             ),
                           ),

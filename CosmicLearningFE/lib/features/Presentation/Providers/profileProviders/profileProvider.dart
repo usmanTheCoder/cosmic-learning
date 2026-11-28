@@ -1,7 +1,6 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:http/http.dart';
 import '../../../data/Controllers/ProfileController.dart';
 import '../../../data/Repositories/profileRepo/profileRepo.dart';
 import '../../../data/Services/ProfileService/profileservice.dart';

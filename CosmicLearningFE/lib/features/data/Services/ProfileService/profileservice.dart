@@ -1,84 +1,53 @@
-
-import 'dart:convert';
-import 'package:cosmic_learning/features/data/models/profileModel/UserIdentification.dart';
-import 'package:cosmic_learning/features/data/models/userModel/userModel.dart';
-import 'package:http/http.dart' as http;
-import 'package:image_picker/image_picker.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import '../../models/profileModel/UserIdentification.dart';
 import '../../models/profileModel/profileData.dart';
 
-class ProfileService{
+class ProfileService {
+  final _db = FirebaseFirestore.instance;
+  final _auth = FirebaseAuth.instance;
 
+  Future<ProfileData> loadUserData(String? id) async {
+    final doc = await _db.collection('users').doc(id).get();
+    if (!doc.exists) throw Exception('Could not load user data');
 
-  Future<ProfileData> loadUserData(int? id) async {
-    final response =
-    await http.get(Uri.parse("http://localhost:8080/profile/$id"));
+    final data = doc.data()!;
+    final bookmarksSnap = await _db
+        .collection('users').doc(id).collection('bookmarks')
+        .count().get();
+    final favoritesSnap = await _db
+        .collection('users').doc(id).collection('favorites')
+        .count().get();
 
-    if (response.statusCode == 200) {
-      return ProfileData.fromJson(
-          jsonDecode(response.body) as Map<dynamic, dynamic>);
-    } else {
-      throw Exception("Could not load user data");
-    }
-  }
-
-  Future<http.StreamedResponse> uploadPhoto(int? id, XFile file) async {
-
-    var uri = Uri.parse('http://localhost:8080/profile/update/$id');
-    var request = http.MultipartRequest('PUT', uri);
-
-    final bytes = await file.readAsBytes();
-    final multipartFile = http.MultipartFile.fromBytes(
-      'imageUrl',
-      bytes,
-      filename: file.name,
+    return ProfileData(
+      UserName: data['name'] ?? 'Unknown',
+      Email: data['email'] ?? 'Not provided',
+      Bookmarks: bookmarksSnap.count ?? 0,
+      Favourites: favoritesSnap.count ?? 0,
+      ImgUrl: data['imageUrl'] ?? '',
     );
-
-    request.files.add(multipartFile);
-    return await request.send();
   }
 
-
-  Future<http.Response> updateProfileData  (String Name,
-      String Email) async {
-
-        final response = await http.put(
-            Uri.parse("http://localhost:8080/profile/updateData/${Identification.uId}"),
-            headers: <String, String>{
-
-              'Content-Type' : 'application/json; charset=UTF-8',
-            },
-            body: jsonEncode(<String, dynamic>{
-
-              "name" : Name,
-              "email" : Email,
-
-            })
-        );
-        return response;
-
+  Future<bool> updateProfileData(String name, String email) async {
+    try {
+      final updates = <String, dynamic>{};
+      if (name.isNotEmpty) updates['name'] = name;
+      if (email.isNotEmpty) updates['email'] = email;
+      if (updates.isNotEmpty) {
+        await _db.collection('users').doc(Identification.uId).update(updates);
+      }
+      return true;
+    } catch (_) {
+      return false;
     }
-
-    Future<http.Response>   updatePassword(String password) async {
-
-      final response = await http.put(
-          Uri.parse("http://localhost:8080/updatePassword/${Identification.uId}"),
-          headers: <String, String>{
-
-            'Content-Type' : 'application/json; charset=UTF-8',
-          },
-          body: jsonEncode(
-           userModel(
-             password: password
-           ).toJson()
-
-          )
-      );
-      return response;
-
-    }
-
-
   }
 
-
-
+  Future<bool> updatePassword(String password) async {
+    try {
+      await _auth.currentUser?.updatePassword(password);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+}

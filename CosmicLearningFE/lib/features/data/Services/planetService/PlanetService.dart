@@ -1,54 +1,37 @@
-import 'dart:convert';
-import 'package:cosmic_learning/features/data/models/profileModel/UserIdentification.dart';
-import 'package:http/http.dart' as http;
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../models/profileModel/UserIdentification.dart';
 
 class PlanetFavoriteService {
+  final _db = FirebaseFirestore.instance;
 
-   Future<http.Response> saveFavorite(String planetName) async {
+  CollectionReference<Map<String, dynamic>> _favoritesRef() =>
+      _db.collection('users').doc(Identification.uId).collection('favorites');
 
-    final url = Uri.parse("http://localhost:8080/api/favorites/${Identification.uId}");
-
-    final response = await http.post(
-      url,
-      headers: {"Content-Type": "application/json"},
-      body: jsonEncode({
-        "planetName": planetName
-      }),
-    );
-
-    return response;
-
+  Future<bool> saveFavorite(String planetName) async {
+    try {
+      final docRef = _favoritesRef().doc(planetName);
+      final existing = await docRef.get();
+      if (existing.exists) return false;
+      await docRef.set({'planetName': planetName});
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
+
   Future<List<String>> getFavorites() async {
-
-     final url = Uri.parse("http://localhost:8080/favorites/get/${Identification.uId}");
-     final response = await http.get(
-       url
-     );
-
-     if(response.statusCode == 200){
-       final data = jsonDecode(response.body);
-
-       return List<String>.from(
-         data.where((e) => e['planetName'] != null).map((e) => e['planetName'] as String)
-       );
-
-     }else{
-
-       throw Exception("Error getting data");
-     }
-
+    final snap = await _favoritesRef().get();
+    return snap.docs
+        .map((d) => d.data()['planetName'] as String)
+        .toList();
   }
 
-
-   final String baseUrl = "http://localhost:8080";
-
-   Future<http.Response> deleteFavorite(String planetName) async {
-
-     final response = await http.delete(
-       Uri.parse("http://localhost:8080/deleteFavorites/$planetName/${Identification.uId}"),
-     );
-
-     return response;
-   }
+  Future<bool> deleteFavorite(String planetName) async {
+    try {
+      await _favoritesRef().doc(planetName).delete();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 }

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart' as provider_pkg;
 import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 import 'features/Presentation/Screens/AI/AskAI.dart';
 import 'features/Presentation/Screens/DashBoard/MainWindow.dart';
 import 'features/Presentation/Screens/ExploreCosmos/explore_cosmos_page.dart';
@@ -20,11 +21,7 @@ import 'features/Authentication/SignUpPage.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  try {
-    await Firebase.initializeApp();
-  } catch (_) {
-    // Firebase config not set up — AI history saving will be skipped
-  }
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   const apiKey = 'AIzaSyDNEI0ioZcVYqxUXiSY6d4gUxEm-0VzBaU';
 
@@ -169,7 +166,7 @@ class MyApp extends StatelessWidget {
       ),
       GoRoute(
         path: '/settings',
-        builder: (context, state) => SettingsPage(userId: Identification.uId ?? 0),
+        builder: (context, state) => SettingsPage(userId: Identification.uId ?? ''),
       ),
     ],
   );

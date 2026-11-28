@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "1069930286414",
+    "project_id": "cosmic-learning-app",
+    "storage_bucket": "cosmic-learning-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1069930286414:android:194cfd492fcfd18158221f",
+        "android_client_info": {
+          "package_name": "com.cosmic.cosmic_learning"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD-rAogr4orgLhH9ufegm5fNEA-3qQZ-YQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1069930286414:android:2b48be6f38b17f8958221f",
+        "android_client_info": {
+          "package_name": "com.example.cosmicLearning"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD-rAogr4orgLhH9ufegm5fNEA-3qQZ-YQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

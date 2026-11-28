@@ -5,7 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../Providers/settingsProviders/settingsProvider.dart';
 
 class SettingsPage extends ConsumerWidget {
-  final int userId;
+  final String userId;
 
   const SettingsPage({super.key, required this.userId});
 

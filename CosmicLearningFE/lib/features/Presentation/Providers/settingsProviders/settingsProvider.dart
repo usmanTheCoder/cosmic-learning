@@ -4,12 +4,8 @@ import '../../../data/Controllers/SettingsController.dart';
 import '../../../data/Repositories/settingsRepo/SettingsRepository.dart';
 import '../../../data/Services/settingsService/SettingsService.dart';
 
-
-final baseUrlProvider = Provider<String>((ref) => "http://localhost:8080");
-
 final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
-  final baseUrl = ref.watch(baseUrlProvider);
-  return SettingsRepository(baseUrl: baseUrl);
+  return SettingsRepository();
 });
 
 final settingsServiceProvider = Provider<SettingsService>((ref) {
@@ -17,7 +13,9 @@ final settingsServiceProvider = Provider<SettingsService>((ref) {
   return SettingsService(repo);
 });
 
-final settingsControllerProvider = StateNotifierProvider.family<SettingsController, SettingsState, int>((ref, userId) {
+final settingsControllerProvider =
+    StateNotifierProvider.family<SettingsController, SettingsState, String>(
+        (ref, userId) {
   final service = ref.watch(settingsServiceProvider);
   return SettingsController(service: service, userId: userId);
 });

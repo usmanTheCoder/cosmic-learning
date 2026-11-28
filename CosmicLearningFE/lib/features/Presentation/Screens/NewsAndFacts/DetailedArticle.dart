@@ -1,10 +1,9 @@
 // ignore: avoid_web_libraries_in_flutter
 import 'dart:html' as html;
-import 'dart:convert';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:http/http.dart' as http;
 
 import '../../../data/models/profileModel/UserIdentification.dart';
 import 'NewArticle.dart';
@@ -42,26 +41,26 @@ class _DetailedArticlePageState extends ConsumerState<DetailedArticlePage> {
 
     final article = widget.article;
     try {
-      final response = await http.post(
-        Uri.parse('http://localhost:8080/bookmarks/add/$uid'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
+      final docRef = FirebaseFirestore.instance
+          .collection('users').doc(uid)
+          .collection('bookmarks').doc(article.id.toString());
+      final existing = await docRef.get();
+      if (existing.exists) {
+        _showSnack('Already bookmarked');
+      } else {
+        await docRef.set({
           'articleId': article.id,
           'title': article.title,
           'imageUrl': article.imageUrl,
           'url': article.url,
-        }),
-      );
-      if (response.statusCode == 200) {
+          'publishedAt': article.publishedAt.toIso8601String(),
+          'newsSite': article.newsSite,
+        });
         setState(() => _bookmarked = true);
         _showSnack('Bookmarked');
-      } else if (response.statusCode == 409) {
-        _showSnack('Already bookmarked');
-      } else {
-        _showSnack('Error ${response.statusCode}');
       }
     } catch (_) {
-      _showSnack('Could not reach server');
+      _showSnack('Error saving bookmark');
     } finally {
       setState(() => _bookmarking = false);
     }

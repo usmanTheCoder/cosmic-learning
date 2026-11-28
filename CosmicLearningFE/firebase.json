@@ -1,0 +1,26 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "cosmic-learning-app",
+          "appId": "1:1069930286414:android:194cfd492fcfd18158221f",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "cosmic-learning-app",
+          "configurations": {
+            "android": "1:1069930286414:android:194cfd492fcfd18158221f",
+            "ios": "1:1069930286414:ios:e4774b12c9f096b958221f",
+            "web": "1:1069930286414:web:b65ed10f8a1950ad58221f"
+          }
+        }
+      }
+    }
+  }
+}

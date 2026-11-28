@@ -51,29 +51,15 @@ class BookmarksPage extends ConsumerWidget {
               icon: const Icon(Icons.delete, color: Colors.white),
               onPressed: () async {
 
-              final response = await ref
+              final success = await ref
                     .read(bookmarkControllerProvider.notifier)
                     .deleteBookmark(article['articleId']);
 
-              if(response.statusCode == 200){
-
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text("bookmark deleted"))
-                );
-              }else if(response.statusCode == 409){
-
-                ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text("already bookmarked ⚠️⚠️"))
-                );
-
-              }else{
-
-                ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text("error bookmarking the article"))
-                );
-
-
-              }
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(success ? "Bookmark deleted" : "Error deleting bookmark"),
+                ),
+              );
 
                 ref.invalidate(bookmarksProvider);
 

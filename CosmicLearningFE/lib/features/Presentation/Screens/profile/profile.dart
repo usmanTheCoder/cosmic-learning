@@ -1,14 +1,9 @@
-import 'dart:convert';
-import 'package:animated_switcher_plus/animated_switcher_plus.dart';
 import 'package:cosmic_learning/features/Presentation/Providers/profileProviders/profileProvider.dart';
 import 'package:cosmic_learning/features/Presentation/Screens/DashBoard/MainWindow.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-
-import '../../../data/Controllers/ProfileController.dart';
-import '../../../data/models/profileModel/UserIdentification.dart';
 
 class UserProfilePage extends ConsumerStatefulWidget {
   @override
@@ -255,50 +250,6 @@ class UserProfileState extends ConsumerState<UserProfilePage> {
                               isPassword: true,
                             ),
 
-                            const SizedBox(height: 20),
-
-                            SizedBox(
-                              width: double.infinity,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    colors: [
-                                      Colors.deepPurple,
-                                      Colors.blueAccent,
-                                    ],
-                                  ),
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: ElevatedButton.icon(
-                                  onPressed: () async {
-                                    final success =
-                                    await ref.read(profileControllerProvider.notifier).uploadPhoto();
-
-                                    _showResultDialog(
-                                      context: context,
-                                      success: success,
-                                      message: success
-                                          ? "Profile photo updated successfully."
-                                          : "Unable to upload image.",
-                                    );
-                                  },
-                                  icon: const Icon(Icons.photo_camera_outlined,
-                                    color: Colors.white,
-                                  size: 20,),
-                                  label: const Text("Update Profile Photo",
-                                  style: TextStyle(fontSize: 20,color: Colors.white),),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.transparent,
-                                    shadowColor: Colors.transparent,
-                                    padding:
-                                    const EdgeInsets.symmetric(vertical: 14),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
                           ],
                         ),
                       ),
@@ -509,12 +460,10 @@ class UserProfileState extends ConsumerState<UserProfilePage> {
                       CircleAvatar(
                         radius: 55,
                         backgroundColor: Colors.white,
-                        backgroundImage: userData?['imageUrl'] != null
-                            ? NetworkImage(
-                          "http://localhost:8080/profile/image/${Identification.uId}?t=${DateTime.now().millisecondsSinceEpoch}",
-                        )
+                        backgroundImage: (userData?['imageUrl'] ?? '').isNotEmpty
+                            ? NetworkImage(userData!['imageUrl'])
                             : null,
-                        child: userData?['imageUrl'] == null
+                        child: (userData?['imageUrl'] ?? '').isEmpty
                             ? const Icon(Icons.person, size: 40, color: Colors.grey)
                             : null,
                       ),

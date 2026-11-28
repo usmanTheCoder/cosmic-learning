@@ -86,22 +86,15 @@ class FavoritePageState extends ConsumerState<FavoritePage> {
                   icon: const Icon(Icons.delete, color: Colors.white),
                   onPressed: () async {
 
-                  final response = await ref
+                  final success = await ref
                         .read(favoriteControllerProvider.notifier)
                         .removeFavorite(title);
 
-
-                    if(response.statusCode == 200){
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text("favorite deleted"))
-                      );
-                    }else{
-
-                      ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text("error deleting favorite"))
-                      );
-
-                    }
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(success ? "Favorite deleted" : "Error deleting favorite"),
+                      ),
+                    );
                     ref.invalidate(favoriteProvider);
 
 

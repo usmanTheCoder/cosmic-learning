@@ -112,6 +112,62 @@
 <div id="toast"></div>
 
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+
+<script type="module">
+  import { initializeApp }                    from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+  import { getFirestore, doc, setDoc, getDoc } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+  import { getAuth, onAuthStateChanged }       from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+
+  const firebaseConfig = {
+    apiKey: 'AIzaSyBWTokuQgEK0yjyNB4HWaqFdVHVyhX3iY4',
+    authDomain: 'cosmic-learning-app.firebaseapp.com',
+    projectId: 'cosmic-learning-app',
+    storageBucket: 'cosmic-learning-app.firebasestorage.app',
+    messagingSenderId: '1069930286414',
+    appId: '1:1069930286414:web:b65ed10f8a1950ad58221f',
+  };
+
+  const app  = initializeApp(firebaseConfig);
+  const db   = getFirestore(app);
+  const auth = getAuth(app);
+
+  const params     = new URLSearchParams(window.location.search);
+  const planetName = (params.get('planet') || 'earth').toLowerCase();
+  const displayName = planetName.charAt(0).toUpperCase() + planetName.slice(1);
+  const favBtn = document.getElementById('fav-btn');
+
+  // Shares IndexedDB auth session with the Flutter parent frame (same origin)
+  let currentUserId = null;
+  onAuthStateChanged(auth, (user) => {
+    currentUserId = user ? user.uid : null;
+  });
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  favBtn.addEventListener('click', async () => {
+    if (!currentUserId) { showToast('Not logged in'); return; }
+    try {
+      const docRef = doc(db, 'users', currentUserId, 'favorites', planetName);
+      const existing = await getDoc(docRef);
+      if (existing.exists()) {
+        showToast('Already in favourites');
+      } else {
+        await setDoc(docRef, { planetName });
+        favBtn.classList.add('active');
+        favBtn.innerHTML = '&#9829;';
+        showToast(`${displayName} added to favourites`);
+      }
+    } catch (e) {
+      showToast('Error saving favourite');
+    }
+  });
+</script>
+
 <script>
 (function () {
   const params     = new URLSearchParams(window.location.search);
@@ -190,29 +246,6 @@
     setTimeout(() => t.classList.remove('show'), 2800);
   }
 
-  // ── Favourite button ─────────────────────────────────────────────────────
-  const favBtn = document.getElementById('fav-btn');
-  favBtn.addEventListener('click', async () => {
-    if (!userId) { showToast('Not logged in'); return; }
-    try {
-      const r = await fetch(`http://localhost:8080/api/favorites/${userId}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ planetName }),
-      });
-      if (r.status === 200) {
-        favBtn.classList.add('active');
-        favBtn.innerHTML = '&#9829;';
-        showToast(`${displayName} added to favourites`);
-      } else if (r.status === 409) {
-        showToast('Already in favourites');
-      } else {
-        showToast(`Error ${r.status}`);
-      }
-    } catch {
-      showToast('Could not reach server');
-    }
-  });
 })();
 </script>
 </body>

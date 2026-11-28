@@ -5,11 +5,11 @@ class SettingsService {
 
   SettingsService(this.repository);
 
-  Future<bool> togglePush(int userId) => repository.togglePushNotifications(userId);
+  Future<bool> togglePush(String userId) => repository.togglePushNotifications(userId);
 
-  Future<bool> toggleDND(int userId) => repository.toggleDoNotDisturb(userId);
+  Future<bool> toggleDND(String userId) => repository.toggleDoNotDisturb(userId);
 
-  Future<bool> deleteUser(int userId) => repository.deleteAccount(userId);
+  Future<bool> deleteUser(String userId) => repository.deleteAccount(userId);
 
-  Future<Map<String, dynamic>?> fetchUser(int userId) => repository.getUser(userId);
+  Future<Map<String, dynamic>?> fetchUser(String userId) => repository.getUser(userId);
 }

@@ -113,7 +113,7 @@ class _MainWindowState extends State<MainWindow> {
               MainGridPage(key: mainGridKey),
               ProviderScope(child: BookmarksPage()),
               ProviderScope(child: UserProfilePage()),
-              ProviderScope(child: SettingsPage(userId: Identification.uId ?? 0)),
+              ProviderScope(child: SettingsPage(userId: Identification.uId ?? '')),
             ],
           ),
           if (_currentIndex == 0)

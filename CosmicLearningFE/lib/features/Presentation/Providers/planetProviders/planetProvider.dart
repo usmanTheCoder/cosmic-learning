@@ -1,7 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:http/http.dart' as http;
-
 import '../../../data/Controllers/FavoriteController.dart';
 import '../../../data/Repositories/favoriteRepository/favoriteRepository.dart';
 import '../../../data/Services/planetService/PlanetService.dart';

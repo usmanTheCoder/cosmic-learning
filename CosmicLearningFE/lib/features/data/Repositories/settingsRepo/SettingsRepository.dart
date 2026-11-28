@@ -1,31 +1,43 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class SettingsRepository {
-  final String baseUrl;
+  final _db = FirebaseFirestore.instance;
 
-  SettingsRepository({required this.baseUrl});
-
-  Future<bool> togglePushNotifications(int userId) async {
-    final response = await http.patch(Uri.parse('$baseUrl/push/$userId'));
-    return response.statusCode == 200;
-  }
-
-  Future<bool> toggleDoNotDisturb(int userId) async {
-    final response = await http.patch(Uri.parse('$baseUrl/dnd/$userId'));
-    return response.statusCode == 200;
-  }
-
-  Future<bool> deleteAccount(int userId) async {
-    final response = await http.delete(Uri.parse('$baseUrl/delete/$userId'));
-    return response.statusCode == 200;
-  }
-
-  Future<Map<String, dynamic>?> getUser(int userId) async {
-    final response = await http.get(Uri.parse('$baseUrl/$userId'));
-    if (response.statusCode == 200) {
-      return jsonDecode(response.body);
+  Future<bool> togglePushNotifications(String userId) async {
+    try {
+      final doc = await _db.collection('users').doc(userId).get();
+      final current = doc.data()?['pushNotifications'] ?? true;
+      await _db.collection('users').doc(userId).update({'pushNotifications': !current});
+      return true;
+    } catch (_) {
+      return false;
     }
-    return null;
+  }
+
+  Future<bool> toggleDoNotDisturb(String userId) async {
+    try {
+      final doc = await _db.collection('users').doc(userId).get();
+      final current = doc.data()?['doNotDisturb'] ?? false;
+      await _db.collection('users').doc(userId).update({'doNotDisturb': !current});
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> deleteAccount(String userId) async {
+    try {
+      await _db.collection('users').doc(userId).delete();
+      await FirebaseAuth.instance.currentUser?.delete();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<Map<String, dynamic>?> getUser(String userId) async {
+    final doc = await _db.collection('users').doc(userId).get();
+    return doc.exists ? doc.data() : null;
   }
 }

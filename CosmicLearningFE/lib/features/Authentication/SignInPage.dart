@@ -1,12 +1,7 @@
-import 'dart:async';
-import 'dart:convert';
-
 import 'package:cosmic_learning/features/data/models/profileModel/UserIdentification.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:http/http.dart' as http;
 import '../Presentation/Screens/DashBoard/MainWindow.dart';
-
 import 'SignUpPage.dart';
 
 class SignIn extends StatelessWidget {
@@ -30,30 +25,19 @@ class SignInState extends State<SignInPage> {
   bool hidePassword = true;
   bool isLoading = false;
   bool success = false;
-  int? signInUserId;
 
   Future<void> authenticateUser() async {
-   final response = await http.post(
-        Uri.parse("http://localhost:8080/UserAuthentication"),
-        headers: <String, String>{
-          'Content-Type' : 'application/json; charset=UTF-8',
-        },
-      body: jsonEncode(<String, dynamic>{
-        "email" : emailController.text,
-        "password" : passwordController.text
-      })
-    );
-
-   if (response.statusCode == 200 || response.statusCode == 201) {
-     final parsed = int.tryParse(response.body.trim());
-     if (parsed != null) {
-       success = true;
-       signInUserId = parsed;
-       Identification.uId = parsed;
-     }
-   }
-
-   setState(() => isLoading = false);
+    try {
+      final credential = await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: emailController.text.trim(),
+        password: passwordController.text,
+      );
+      Identification.uId = credential.user?.uid;
+      success = true;
+    } on FirebaseAuthException {
+      success = false;
+    }
+    setState(() => isLoading = false);
   }
 
   InputDecoration textFieldDecoration(String label) {
