@@ -2,11 +2,96 @@
 
 An interactive space-education web app featuring 3D planet simulations, space news, AI chat, and user profiles.
 
-**Stack:** Flutter Web · Spring Boot 3 · MySQL 8 · Docker
+| Branch | Stack |
+|--------|-------|
+| `main` | Flutter Web · Spring Boot 3 · MySQL 8 · Docker |
+| `feature/firebase-backend` | Flutter Web · Firebase Auth · Cloud Firestore |
 
 ---
 
-## Quick Start (Docker)
+## Firebase Setup (feature/firebase-backend branch)
+
+> Switch to the Firebase branch first:
+> ```bash
+> git checkout feature/firebase-backend
+> cd CosmicLearningFE
+> ```
+
+### Prerequisites
+
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) (stable channel)
+- [Node.js](https://nodejs.org/) (required for Firebase CLI)
+- [Firebase CLI](https://firebase.google.com/docs/cli): `npm install -g firebase-tools`
+- [FlutterFire CLI](https://firebase.flutter.dev/docs/cli/): `dart pub global activate flutterfire_cli`
+
+### 1 — Firebase Console Setup
+
+These two steps must be done once in the [Firebase Console](https://console.firebase.google.com/project/cosmic-learning-app):
+
+**a. Enable Email/Password Authentication**
+1. Go to **Authentication → Sign-in method**
+2. Click **Email/Password** → toggle **Enable** → **Save**
+
+**b. Verify Firestore Database is active**
+1. Go to **Firestore Database**
+2. If not created yet: click **Create database** → choose a region → **Start in production mode**
+
+### 2 — Install Dependencies
+
+```bash
+cd CosmicLearningFE
+flutter pub get
+```
+
+### 3 — Firebase credentials (already configured)
+
+The file `lib/firebase_options.dart` is already committed with credentials for the `cosmic-learning-app` Firebase project. No additional configuration needed.
+
+If you ever need to re-generate it (e.g. after creating a new Firebase project):
+
+```bash
+firebase login
+flutterfire configure --project <your-project-id>
+```
+
+### 4 — Run the App
+
+```bash
+# Web (recommended for development)
+flutter run -d web-server --web-port 5000
+# Then open http://localhost:5000 in your browser
+
+# Or open directly in Chrome
+flutter run -d chrome
+
+# Android (requires connected device or emulator)
+flutter run -d android
+```
+
+### Firestore Data Structure
+
+```
+users/{uid}
+  ├── name: string
+  ├── email: string
+  ├── imageUrl: string
+  ├── pushNotifications: bool
+  ├── doNotDisturb: bool
+  ├── bookmarks/{articleId}
+  │     └── (article fields)
+  └── favorites/{planetName}
+        └── planetName: string
+```
+
+### Environment Notes
+
+- No `.env` file or backend server is needed on this branch — Firebase handles auth and data.
+- The YouTube API key is embedded in `lib/features/Presentation/Screens/ExploreCosmos/youtube_api_service.dart`. Replace it with your own key from [Google Cloud Console](https://console.cloud.google.com/) if the quota runs out.
+- The Gemini AI key is in `lib/gemini_provider.dart`. Get a free key at [Google AI Studio](https://aistudio.google.com/).
+
+---
+
+## Quick Start (Docker — main branch)
 
 The easiest way to run everything — database, backend, and frontend — in one command.
 
